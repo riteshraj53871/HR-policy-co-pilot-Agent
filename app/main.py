@@ -2,6 +2,7 @@ import logging
 import secrets
 import time
 import uuid
+from dotenv import load_dotenv
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -12,6 +13,7 @@ from app import audit
 from app.config import get_settings
 from app.graph import builder
 from app.schemas import ChatRequest, ChatResponse, FeedbackRequest
+load_dotenv()   # reads .env in the project root
 
 logger = logging.getLogger("hr_copilot")
 FRONTEND_DIR = Path("frontend")

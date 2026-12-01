@@ -1,0 +1,30 @@
+services:
+  api:
+    build: .
+    image: hr-copilot:latest
+    env_file: .env
+    environment:
+      AUDIT_DB_PATH: /app/storage/audit.db
+    ports:
+      - "127.0.0.1:8000:8000" # localhost only; see the security note below
+    volumes:
+      - audit_data:/app/storage
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3).status == 200 else 1)" ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  # One-off job, not started by `docker compose up`
+  ingest:
+    image: hr-copilot:latest
+    profiles: [ "tools" ]
+    env_file: .env
+    command: [ "python", "-m", "ingestion.ingest" ]
+    volumes:
+      - ./data/hr_documents:/app/data/hr_documents:ro
+
+volumes:
+  audit_data:
